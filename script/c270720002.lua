@@ -1,0 +1,26 @@
+local s,id=GetID()
+function s.initial_effect(c)
+local d=Effect.CreateEffect(c)
+d:SetDescription(aux.Stringid(id,0))
+d:SetCategory(CATEGORY_DESTROY)
+d:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+d:SetCode(EVENT_BATTLE_DESTROYED)
+d:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DELAY)
+d:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+ if chkc then return chkc:IsLocation(LOCATION_SZONE) end
+ if chk==0 then return Duel.IsExistingTarget(aux.TRUE,tp,LOCATION_SZONE,LOCATION_SZONE,1,nil) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+ local g=Duel.SelectTarget(tp,aux.TRUE,tp,LOCATION_SZONE,LOCATION_SZONE,1,1,nil)
+ Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,1,0,0)
+end)
+d:SetOperation(function(e) local tc=Duel.GetFirstTarget() if tc and tc:IsRelateToEffect(e) then Duel.Destroy(tc,REASON_EFFECT) end end)
+c:RegisterEffect(d)
+
+local e=Effect.CreateEffect(c)
+e:SetDescription(aux.Stringid(id,1))
+e:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+e:SetCode(EVENT_BATTLE_DESTROYING)
+e:SetCondition(function(e) local b=e:GetHandler():GetBattleTarget() return b and b:IsAttribute(ATTRIBUTE_WIND) end)
+e:SetOperation(function(e,tp) Duel.Damage(1-tp,500,REASON_EFFECT) end)
+c:RegisterEffect(e)
+end

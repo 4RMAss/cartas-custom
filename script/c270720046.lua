@@ -1,0 +1,55 @@
+local s,id=GetID()
+function s.initial_effect(c)
+ c:EnableReviveLimit()
+ Fusion.AddProcMix(c,true,true,270720017,s.matfilter,s.matfilter)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_IGNITION)
+ e:SetRange(LOCATION_MZONE)
+ e:SetCountLimit(1)
+ e:SetOperation(s.operation)
+ c:RegisterEffect(e)
+ local e2=Effect.CreateEffect(c)
+ e2:SetType(EFFECT_TYPE_SINGLE)
+ e2:SetCode(EFFECT_UPDATE_ATTACK)
+ e2:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+ e2:SetRange(LOCATION_MZONE)
+ e2:SetCondition(s.atkcon)
+ e2:SetValue(600)
+ c:RegisterEffect(e2)
+end
+function s.matfilter(c)
+ return c:IsSetCard(0x1e90) and not c:IsAttribute(ATTRIBUTE_DARK)
+end
+function s.operation(e,tp,eg,ep,ev,re,r,rp)
+ local c=e:GetHandler()
+ local a=Duel.AnnounceAttribute(tp,1,ATTRIBUTE_EARTH+ATTRIBUTE_WATER+ATTRIBUTE_FIRE+ATTRIBUTE_WIND+ATTRIBUTE_LIGHT+ATTRIBUTE_DARK)
+ local reset=RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END
+ if c:IsFaceup() and c:IsRelateToEffect(e) then
+  local x=Effect.CreateEffect(c)
+  x:SetType(EFFECT_TYPE_SINGLE)
+  x:SetCode(EFFECT_ADD_ATTRIBUTE)
+  x:SetValue(a)
+  x:SetReset(reset)
+  c:RegisterEffect(x)
+  c:ResetFlagEffect(id)
+  c:RegisterFlagEffect(id,reset,0,1,a)
+ end
+ local g=Duel.GetMatchingGroup(function(tc) return tc:IsFaceup() and tc:IsAttribute(a) end,tp,0,LOCATION_MZONE,nil)
+ local tc=g:GetFirst()
+ while tc do
+  local x=Effect.CreateEffect(c)
+  x:SetType(EFFECT_TYPE_SINGLE)
+  x:SetCode(EFFECT_UPDATE_ATTACK)
+  x:SetValue(-1000)
+  x:SetReset(reset)
+  tc:RegisterEffect(x)
+  tc=g:GetNext()
+ end
+end
+function s.atkcon(e)
+ local c=e:GetHandler()
+ local b=c:GetBattleTarget()
+ local a=c:GetFlagEffectLabel(id)
+ local weak={[ATTRIBUTE_FIRE]=ATTRIBUTE_WIND,[ATTRIBUTE_WIND]=ATTRIBUTE_EARTH,[ATTRIBUTE_EARTH]=ATTRIBUTE_WATER,[ATTRIBUTE_WATER]=ATTRIBUTE_FIRE,[ATTRIBUTE_LIGHT]=ATTRIBUTE_DARK,[ATTRIBUTE_DARK]=ATTRIBUTE_LIGHT}
+ return Duel.GetCurrentPhase()==PHASE_DAMAGE_CAL and b~=nil and a~=nil and weak[a]~=nil and b:IsAttribute(weak[a])
+end

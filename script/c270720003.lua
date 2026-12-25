@@ -1,0 +1,20 @@
+local s,id=GetID()
+function s.initial_effect(c)
+
+local e=Effect.CreateEffect(c)
+e:SetType(EFFECT_TYPE_FIELD)
+e:SetCode(EFFECT_SPSUMMON_PROC)
+e:SetProperty(EFFECT_FLAG_UNCOPYABLE)
+e:SetRange(LOCATION_HAND)
+e:SetCondition(function(e,c) if c==nil then return true end local tp=c:GetControler() return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and (Duel.IsExistingMatchingCard(function(c) return c:IsFaceup() and c:IsSetCard(0x1e90) and c:GetEquipCount()>0 end,tp,LOCATION_MZONE,0,1,nil)) end)
+
+c:RegisterEffect(e)
+local e=Effect.CreateEffect(c)
+e:SetType(EFFECT_TYPE_SINGLE)
+e:SetCode(EFFECT_UPDATE_ATTACK)
+e:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+e:SetRange(LOCATION_MZONE)
+e:SetCondition(function(e) local c=e:GetHandler() local bc=c:GetBattleTarget() return Duel.GetCurrentPhase()==PHASE_DAMAGE_CAL and bc and bc:IsAttribute(ATTRIBUTE_WIND) end)
+e:SetValue(700)
+c:RegisterEffect(e)
+end
