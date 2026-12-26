@@ -2,7 +2,6 @@
 local s,id=GetID()
 local SET=0x7F01
 local V=0x1A1
-local P=0x1A2
 
 local function voltage(tp)
 	local n=0
@@ -31,10 +30,13 @@ function s.initial_effect(c)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
+	e1:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_BATTLE_START)
 	e1:SetTarget(s.tg)
 	e1:SetOperation(s.op)
 	c:RegisterEffect(e1)
 end
+s.listed_series={SET}
+s.listed_names={270270001}
 
 function s.filter(c)
 	return c:IsFaceup() and c:IsSetCard(SET)
@@ -47,40 +49,34 @@ function s.tg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	Duel.SelectTarget(tp,s.filter,tp,LOCATION_MZONE,0,1,1,nil)
 end
 
-function s.protect(tc)
-	local e=Effect.CreateEffect(tc)
-	e:SetType(EFFECT_TYPE_SINGLE)
-	e:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
-	e:SetValue(function(e,re) return re:GetOwnerPlayer()~=e:GetHandlerPlayer() end)
-	e:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
-	tc:RegisterEffect(e)
-end
-
 function s.op(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
 	if not (tc and tc:IsRelateToEffect(e) and tc:IsFaceup()) then return end
 
-	-- Protege al monstruo objetivo (siempre)
-	s.protect(tc)
+	-- No puede ser destruido por efectos de cartas del adversario
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e1:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
+	e1:SetValue(function(_,re,rp) return rp~=tp end)
+	e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+	tc:RegisterEffect(e1)
 
-	-- Cambio de posición OPCIONAL
-	if tc:IsCanChangePosition() and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
-		local newpos = tc:IsAttackPos() and POS_FACEUP_DEFENSE or POS_FACEUP_ATTACK
-		Duel.ChangePosition(tc,newpos)
+	-- Cambio de posicion opcional
+	if tc:IsCanChangePosition() and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+		Duel.ChangePosition(tc,POS_FACEUP_DEFENSE,POS_FACEUP_DEFENSE,POS_FACEUP_ATTACK,POS_FACEUP_ATTACK)
 	end
 
-	-- Opcional: gasta 1 Voltage y afecta a otro Rayonix
-	if voltage(tp)>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) and removev(tp,1) then
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
-		local g=Duel.SelectMatchingCard(tp,s.filter,tp,LOCATION_MZONE,0,1,1,tc)
-		local tc2=g:GetFirst()
-		if tc2 then
-			s.protect(tc2)
-			-- También opcional el cambio de posición del segundo
-			if tc2:IsCanChangePosition() and Duel.SelectYesNo(tp,aux.Stringid(id,0)) then
-				local newpos2 = tc2:IsAttackPos() and POS_FACEUP_DEFENSE or POS_FACEUP_ATTACK
-				Duel.ChangePosition(tc2,newpos2)
-			end
-		end
+	-- Con "Subestación Rayonix": retirar 1 Voltaje para protegerlo tambien en batalla
+	local sub=Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,270270001),tp,LOCATION_ONFIELD,0,1,nil)
+	if sub and voltage(tp)>0 and Duel.SelectYesNo(tp,aux.Stringid(id,0)) and removev(tp,1) then
+		local e2=Effect.CreateEffect(c)
+		e2:SetType(EFFECT_TYPE_SINGLE)
+		e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+		e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+		e2:SetValue(1)
+		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+		tc:RegisterEffect(e2)
 	end
 end
