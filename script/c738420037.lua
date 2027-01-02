@@ -1,0 +1,22 @@
+-- Gólem de Páginas
+Duel.LoadScript("grimorio_util.lua")
+local s,id=GetID()
+local G=Grimorio
+function s.initial_effect(c)
+	local es=Effect.CreateEffect(c)
+	es:SetDescription(aux.Stringid(id,0))
+	es:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	es:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	es:SetProperty(EFFECT_FLAG_DELAY)
+	es:SetCode(EVENT_SUMMON_SUCCESS)
+	es:SetTarget(G.thtg(G.LiaSearch,LOCATION_DECK))
+	es:SetOperation(G.thop(G.LiaSearch,LOCATION_DECK))
+	c:RegisterEffect(es)
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_CANNOT_SELECT_BATTLE_TARGET)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetTargetRange(0,LOCATION_MZONE)
+	e1:SetValue(function(e,c) return c~=e:GetHandler() end)
+	c:RegisterEffect(e1)
+end

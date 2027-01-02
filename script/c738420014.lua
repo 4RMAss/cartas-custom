@@ -1,0 +1,31 @@
+-- Eco de Lía
+Duel.LoadScript("grimorio_util.lua")
+local s,id=GetID()
+local G=Grimorio
+local function f(c) return c:IsFaceup() and G.IsBookSpell(c) end
+function s.initial_effect(c)
+	G.TreatedAsLia(c,LOCATION_HAND+LOCATION_MZONE+LOCATION_GRAVE)
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_SPSUMMON_PROC)
+	e1:SetProperty(EFFECT_FLAG_UNCOPYABLE)
+	e1:SetRange(LOCATION_HAND)
+	e1:SetCountLimit(1,id,EFFECT_COUNT_CODE_OATH)
+	e1:SetCondition(function(e,c)
+		if c==nil then return true end
+		local tp=c:GetControler()
+		return Duel.GetLocationCount(tp,LOCATION_MZONE)>0 and Duel.IsExistingMatchingCard(f,tp,LOCATION_ONFIELD,0,1,nil)
+	end)
+	c:RegisterEffect(e1)
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(id,1))
+	e2:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e2:SetProperty(EFFECT_FLAG_DELAY)
+	e2:SetCode(EVENT_TO_GRAVE)
+	e2:SetCountLimit(1,{id,1})
+	e2:SetTarget(G.thtg(G.SearchFilter,LOCATION_DECK))
+	e2:SetOperation(G.thop(G.SearchFilter,LOCATION_DECK))
+	c:RegisterEffect(e2)
+end

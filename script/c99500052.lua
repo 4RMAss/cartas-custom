@@ -1,0 +1,23 @@
+-- Seraph Choir Metatron, the Scribe of God
+Duel.LoadScript("seraph_utility.lua")
+local s,id=GetID()
+function s.initial_effect(c)
+	SC.synchro(c)
+	Synchro.AddProcedure(c,nil,1,1,Synchro.NonTunerEx(Card.IsSetCard,SC.SET),1,99)
+	local e=Effect.CreateEffect(c)
+	e:SetDescription(aux.Stringid(id,0))
+	e:SetCategory(CATEGORY_DISABLE)
+	e:SetType(EFFECT_TYPE_QUICK_O)
+	e:SetCode(EVENT_CHAINING)
+	e:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
+	e:SetRange(LOCATION_MZONE)
+	e:SetCountLimit(1)
+	e:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return rp==1-tp and re:IsActiveType(TYPE_MONSTER) and Duel.IsChainDisablable(ev) and not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED) end)
+	e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) if chk==0 then return true end Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0) end)
+	e:SetOperation(function(e,tp,eg,ep,ev) Duel.NegateEffect(ev) end)
+	c:RegisterEffect(e)
+	SC.field(c,LOCATION_MZONE,EFFECT_UPDATE_ATTACK,LOCATION_MZONE,0,function(e,c) return c:IsSetCard(SC.SET) end,200)
+	SC.castigo(c,id,function(e,tp,rc,p,on) if on then SC.give(e:GetHandler(),rc,EFFECT_CANNOT_ATTACK,nil,RESET_PHASE+PHASE_END,SC.turns(p,2)) end end)
+	SC.flush()
+end
+s.listed_series={SC.SET}

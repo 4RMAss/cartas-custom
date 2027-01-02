@@ -1,0 +1,23 @@
+-- Escudo de Polvo Estelar
+Duel.LoadScript("grimorio_util.lua")
+local s,id=GetID()
+local G=Grimorio
+function s.initial_effect(c)
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetCategory(0)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetHintTiming(0,TIMING_ATTACK|TIMING_BATTLE_START|TIMINGS_CHECK_MONSTER)
+	e1:SetCondition(function(e,tp) return G.ControlsLia(tp) end)
+	e1:SetOperation(function(e,tp)
+		local e2=Effect.CreateEffect(e:GetHandler())
+		e2:SetType(EFFECT_TYPE_FIELD)
+		e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+		e2:SetTargetRange(LOCATION_MZONE,0)
+		e2:SetValue(1)
+		e2:SetReset(RESET_PHASE|PHASE_END)
+		Duel.RegisterEffect(e2,tp)
+	end)
+	c:RegisterEffect(e1)
+end

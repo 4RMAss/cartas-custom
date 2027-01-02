@@ -1,0 +1,27 @@
+-- Seraph Choir Sentinel
+Duel.LoadScript("seraph_utility.lua")
+local s,id=GetID()
+function s.initial_effect(c)
+	local e=Effect.CreateEffect(c)
+	e:SetDescription(aux.Stringid(id,0))
+	e:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e:SetCode(EVENT_ATTACK_ANNOUNCE)
+	e:SetRange(LOCATION_MZONE)
+	e:SetCondition(function(e,tp)
+		local t=Duel.GetAttackTarget()
+		return Duel.GetAttacker():IsControler(1-tp) and t and t~=e:GetHandler() and t:IsControler(tp) and SC.fmon(t)
+	end)
+	e:SetOperation(function(e,tp)
+		local c=e:GetHandler()
+		if c:IsRelateToEffect(e) and not Duel.GetAttacker():IsImmuneToEffect(e) then Duel.ChangeAttackTarget(c) end
+	end)
+	c:RegisterEffect(e)
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_SINGLE)
+	e2:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
+	e2:SetCountLimit(1)
+	e2:SetValue(function(e,re,r,rp) return (r&(REASON_BATTLE+REASON_EFFECT))~=0 end)
+	c:RegisterEffect(e2)
+	SC.flush()
+end
+s.listed_series={SC.SET}

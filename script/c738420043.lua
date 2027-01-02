@@ -1,0 +1,25 @@
+-- Lechuza del Reloj
+Duel.LoadScript("grimorio_util.lua")
+local s,id=GetID()
+local G=Grimorio
+function s.initial_effect(c)
+	local es=Effect.CreateEffect(c)
+	es:SetDescription(aux.Stringid(id,1))
+	es:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	es:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	es:SetProperty(EFFECT_FLAG_DELAY)
+	es:SetCode(EVENT_SUMMON_SUCCESS)
+	es:SetTarget(G.thtg(G.LiaSearch,LOCATION_DECK))
+	es:SetOperation(G.thop(G.LiaSearch,LOCATION_DECK))
+	c:RegisterEffect(es)
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetCategory(CATEGORY_DRAW)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F+EFFECT_TYPE_FLIP)
+	e1:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk)
+		if chk==0 then return true end
+		Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
+	end)
+	e1:SetOperation(function(e,tp) Duel.Draw(tp,1,REASON_EFFECT) end)
+	c:RegisterEffect(e1)
+end

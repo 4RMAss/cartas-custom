@@ -1,0 +1,22 @@
+-- Caballero del Atril
+Duel.LoadScript("grimorio_util.lua")
+local s,id=GetID()
+local G=Grimorio
+function s.initial_effect(c)
+	local es=Effect.CreateEffect(c)
+	es:SetDescription(aux.Stringid(id,0))
+	es:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	es:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	es:SetProperty(EFFECT_FLAG_DELAY)
+	es:SetCode(EVENT_SUMMON_SUCCESS)
+	es:SetTarget(G.thtg(G.LiaSearch,LOCATION_DECK))
+	es:SetOperation(G.thop(G.LiaSearch,LOCATION_DECK))
+	c:RegisterEffect(es)
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+	e1:SetCode(EFFECT_UPDATE_ATTACK)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetValue(function(e) return G.ControlsLia(e:GetHandlerPlayer()) and 300 or 0 end)
+	c:RegisterEffect(e1)
+end
